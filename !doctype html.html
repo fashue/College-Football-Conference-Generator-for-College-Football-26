@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>College Football Conference Generator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Roboto", sans-serif;
+      background: #0e111a;
+      color: #e0e3ea;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    header {
+      margin-top: 60px;
+      text-align: center;
+    }
+    header h1 {
+      font-size: 3rem;
+      font-weight: 700;
+      margin: 0;
+      color: #ffffff;
+      text-shadow: 2px 2px 8px rgba(0,0,0,0.7);
+    }
+    header p.subtitle {
+      margin-top: 8px;
+      font-size: 1.2rem;
+      color: #a0a8b8;
+    }
+    #generateBtn {
+      margin-top: 40px;
+      padding: 16px 32px;
+      font-size: 1.4rem;
+      background: linear-gradient(135deg, #4a90e2, #0077e6);
+      border: none;
+      border-radius: 10px;
+      color: white;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 119, 230, 0.5);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    #generateBtn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(0, 119, 230, 0.6);
+    }
+    #output {
+      width: 90%;
+      max-width: 1400px;
+      margin: 60px auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 40px;
+    }
+    .conf-card {
+      border-radius: 12px;
+      padding: 18px;
+      background: #1e2430;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeIn 0.6s ease forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .conf-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      border-bottom: 2px solid rgba(255,255,255,0.1);
+      padding-bottom: 8px;
+    }
+    .conf-title {
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: #fff;
+    }
+    .conf-count {
+      font-size: 1rem;
+      color: #a8b0c0;
+    }
+    .team-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      flex: 1;
+      transition: filter 0.6s ease, opacity 0.6s ease;
+      filter: blur(12px);
+      opacity: 0.4;
+      pointer-events: none;
+    }
+    .team-list.revealed {
+      filter: blur(0px);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .team-list li {
+      padding: 6px 0;
+      border-bottom: 1px solid #2c3242;
+      font-size: 0.95rem;
+      color: #e0e3ea;
+    }
+    .reveal-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: linear-gradient(135deg, #00b09b, #96c93d);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 20px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+      opacity: 0.9;
+      transition: all 0.3s ease;
+    }
+    .reveal-btn:hover {
+      opacity: 1;
+      transform: translate(-50%, -52%);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+    }
+    footer {
+      margin-bottom: 40px;
+      color: #7a8497;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🏈 College Football Conference Generator</h1>
+    <p class="subtitle">Click "Reveal Teams" to unveil each conference</p>
+    <button id="generateBtn">Generate Conferences</button>
+  </header>
+
+  <div id="output"></div>
+
+  <footer>
+    Max 18 teams per conference. All FBS programs included.
+  </footer>
+
+  <script>
+  const teams = [
+"Air Force Falcons","Akron Zips","Alabama Crimson Tide","Appalachian State Mountaineers",
+"Arizona Wildcats","Arizona State Sun Devils","Arkansas Razorbacks","Arkansas State Red Wolves",
+"Army Black Knights","Auburn Tigers","Ball State Cardinals","Baylor Bears","Boise State Broncos",
+"Boston College Eagles","Bowling Green Falcons","Buffalo Bulls","BYU Cougars",
+"California Golden Bears","Central Michigan Chippewas","Charlotte 49ers","Cincinnati Bearcats",
+"Clemson Tigers","Coastal Carolina Chanticleers","Colorado Buffaloes","Colorado State Rams",
+"Delaware Fightin’ Blue Hens","Duke Blue Devils","East Carolina Pirates","Eastern Michigan Eagles",
+"FIU Panthers","Florida Gators","Florida Atlantic Owls","Florida State Seminoles",
+"Fresno State Bulldogs","Georgia Bulldogs","Georgia Southern Eagles","Georgia State Panthers",
+"Georgia Tech Yellow Jackets","Hawaii Rainbow Warriors","Houston Cougars",
+"Illinois Fighting Illini","Indiana Hoosiers","Iowa Hawkeyes","Iowa State Cyclones",
+"Jacksonville State Gamecocks","James Madison Dukes","Kansas Jayhawks","Kansas State Wildcats",
+"Kennesaw State Owls","Kent State Golden Flashes","Kentucky Wildcats","Liberty Flames",
+"Louisiana Ragin’ Cajuns","Louisiana-Monroe Warhawks","Louisiana Tech Bulldogs","Louisville Cardinals",
+"LSU Tigers","Marshall Thundering Herd","Maryland Terrapins","Memphis Tigers","Miami (FL) Hurricanes",
+"Miami (OH) RedHawks","Michigan Wolverines","Michigan State Spartans","Middle Tennessee Blue Raiders",
+"Minnesota Golden Gophers","Mississippi State Bulldogs","Missouri Tigers","Missouri State Bears",
+"Navy Midshipmen","NC State Wolfpack","Nebraska Cornhuskers","Nevada Wolf Pack","New Mexico Lobos",
+"New Mexico State Aggies","North Carolina Tar Heels","North Texas Mean Green",
+"Northern Illinois Huskies","Northwestern Wildcats","Notre Dame Fighting Irish","Ohio Bobcats",
+"Ohio State Buckeyes","Oklahoma Sooners","Oklahoma State Cowboys","Old Dominion Monarchs",
+"Ole Miss Rebels","Oregon Ducks","Oregon State Beavers","Penn State Nittany Lions",
+"Pittsburgh Panthers","Purdue Boilermakers","Rice Owls","Rutgers Scarlet Knights","Sam Houston Bearkats",
+"San Diego State Aztecs","San Jose State Spartans","SMU Mustangs","South Alabama Jaguars",
+"South Carolina Gamecocks","South Florida Bulls","Southern Miss Golden Eagles","Stanford Cardinal",
+"Syracuse Orange","TCU Horned Frogs","Temple Owls","Tennessee Volunteers","Texas Longhorns",
+"Texas A&M Aggies","Texas State Bobcats","Texas Tech Red Raiders","Toledo Rockets","Troy Trojans",
+"Tulane Green Wave","Tulsa Golden Hurricane","UAB Blazers","UCF Knights","UCLA Bruins","UConn Huskies",
+"UMass Minutemen","UNLV Rebels","USC Trojans","UTEP Miners","UTSA Roadrunners","Utah Utes",
+"Utah State Aggies","Vanderbilt Commodores","Virginia Cavaliers","Virginia Tech Hokies",
+"Wake Forest Demon Deacons","Washington Huskies","Washington State Cougars","West Virginia Mountaineers",
+"Western Kentucky Hilltoppers","Western Michigan Broncos","Wisconsin Badgers","Wyoming Cowboys"
+  ];
+
+  const conferences = [
+    "ACC","Big Ten","Big 12","SEC","Pac-12","American","Mountain West","Sun Belt","Conference USA","MAC","Independent"
+  ];
+
+  const confColors = {
+    "ACC": "#007AFF",
+    "Big Ten": "#1A73E8",
+    "Big 12": "#C8102E",
+    "SEC": "#FFD43B",
+    "Pac-12": "#0099D8",
+    "American": "#003366",
+    "Mountain West": "#6A1B9A",
+    "Sun Belt": "#FFB300",
+    "Conference USA": "#D32F2F",
+    "MAC": "#2E7D32",
+    "Independent": "#607D8B"
+  };
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function generateConferenceSizes(numTeams) {
+    const n = conferences.length;
+    const sizes = Array(n).fill(6);
+    let remaining = numTeams - 6 * n;
+    while (remaining > 0) {
+      const i = Math.floor(Math.random() * n);
+      if (sizes[i] < 18) {
+        sizes[i]++;
+        remaining--;
+      }
+    }
+    return sizes;
+  }
+
+  function assignRandom() {
+    const sizes = generateConferenceSizes(teams.length);
+    const shuffled = shuffle(teams);
+    const assignments = {};
+    let idx = 0;
+    for (let i = 0; i < conferences.length; i++) {
+      const conf = conferences[i];
+      assignments[conf] = shuffled.slice(idx, idx + sizes[i]);
+      idx += sizes[i];
+    }
+    return assignments;
+  }
+
+  function render(assignments) {
+    const container = document.getElementById("output");
+    container.innerHTML = "";
+    for (const conf of conferences) {
+      const card = document.createElement("div");
+      card.className = "conf-card";
+      card.style.borderTop = `4px solid ${confColors[conf]}`;
+
+      const header = document.createElement("div");
+      header.className = "conf-header";
+      const title = document.createElement("div");
+      title.className = "conf-title";
+      title.textContent = conf;
+      const count = document.createElement("div");
+      count.className = "conf-count";
+      count.textContent = `${assignments[conf].length} teams`;
+      header.appendChild(title);
+      header.appendChild(count);
+
+      const ul = document.createElement("ul");
+      ul.className = "team-list";
+      assignments[conf].forEach(team => {
+        const li = document.createElement("li");
+        li.textContent = team;
+        ul.appendChild(li);
+      });
+
+      const revealBtn = document.createElement("button");
+      revealBtn.textContent = "🔒 Reveal Teams";
+      revealBtn.className = "reveal-btn";
+      revealBtn.addEventListener("click", () => {
+        ul.classList.add("revealed");
+        revealBtn.remove();
+      });
+
+      card.appendChild(header);
+      card.appendChild(ul);
+      card.appendChild(revealBtn);
+      container.appendChild(card);
+    }
+  }
+
+  document.getElementById("generateBtn").addEventListener("click", () => {
+    render(assignRandom());
+  });
+
+  render(assignRandom());
+  </script>
+</body>
+</html>
